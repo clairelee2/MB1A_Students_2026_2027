@@ -1,0 +1,84 @@
+---
+title: "drosophila"
+---
+## Part 3 simulation
+
+```{r}
+library(tidyverse)
+library(gt)
+library(ggplot2)
+set.seed(42)
+dcounts <- read.csv("data/drosophila_counts.csv")
+
+dros_summary <- summarise(dcounts,
+  total_nm = sum(Novel_Mutation_Count), 
+  max_nm = max(Novel_Mutation_Count), 
+  mean_nm = mean(Novel_Mutation_Count), 
+  variance_nm = var(Novel_Mutation_Count)
+)
+gt(dros_summary)
+```
+yay
+plot it! 
+```{r}
+read.csv("data/drosophila_counts.csv")
+ggplot(dcounts, aes(x = Novel_Mutation_Count, )) + 
+  geom_bar() +
+  ggtitle("Number of Populations with Each Mutation Count-Observed") +
+  xlab("Novel mutation count") +
+  ylab("Number of populations") +
+  theme_light()
+```
+small simple size. so we should simulate data defo drawn from poisson and sample size of also 17
+```{r}
+sample_mean <- dros_summary |> pull(mean_nm)
+n_populations <- nrow(dcounts)
+
+simulated_counts <- rpois(
+  n = n_populations,
+  lambda = sample_mean
+)
+print(simulated_counts)
+```
+```{r}
+sample_mean <- dros_summary |>
+  pull(mean_nm)
+sample_variance <- dros_summary |>
+  pull(variance_nm)
+
+sample_diff <- abs(sample_mean - sample_variance)
+
+```
+
+
+hell
+```{r}
+mean_sim <- c()
+var_sim <- c()
+for (i in seq_len(1000)){
+  poisson <- (rpois(
+  n = n_populations,
+  lambda = sample_mean))
+  j = mean(poisson)
+  k = var(poisson)
+  mean_sim <- c(mean_sim, j)
+  var_sim <- c(var_sim, k)
+}
+abs_diff <- abs(mean_sim - var_sim)
+df_sim <- tibble(mean = mean_sim, var = var_sim, diff = abs_diff)
+gt(df_sim)
+```
+plot histogram
+```{r}
+ggplot(df_sim, aes(x = diff)) +
+  geom_histogram(bins = 50) + 
+  ggtitle("Simulated vs Observed -\nDifference in Mean and Variance across Samples") + 
+  geom_vline(xintercept = sample_diff, color = "blue")
+
+greaterdiff <- df_sim |> filter(sample_diff < abs_diff)
+count(greaterdiff)/1000
+
+
+```
+
+
