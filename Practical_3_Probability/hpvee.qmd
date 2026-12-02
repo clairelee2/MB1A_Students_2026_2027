@@ -1,0 +1,25 @@
+---
+title: "hpv"
+---
+
+## hpv
+
+```{r}
+library(tidyverse)
+library(gt)
+set.seed(42)
+```
+
+```{r}
+hpvtable <- read.csv("data/cm_all_ages.csv")
+gt(hpvtable)
+```
+
+```{r}
+prop_abnormal_given_hpv <- (417/(417+2226))
+prop_abnormal_given_no_hpv <- (46/(19154+46))
+prop_hpv_given_abnormal <- (417/(417+46))
+prop_no_hpv_given_normal <- (19154/(19154+2226))
+
+```
+
